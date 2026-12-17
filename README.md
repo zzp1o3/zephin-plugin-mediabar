@@ -1,7 +1,7 @@
 # 媒体栏（Zephin 插件）
 
-- 插件 ID：`com.zephin.mediabar` · 版本：`0.1.0`
-- 从 Zephin 安装：在「插件市场 → 社区下载」粘贴 `https://github.com/zzp1o3/zephin-plugin-mediabar`，或下载本仓库 Latest Release 的 `zephin-plugin-mediabar-0.1.0-windows-x64.zip` 离线安装。
+- 插件 ID：`com.zephin.mediabar` · 版本：`0.1.1`
+- 从 Zephin 安装：在「插件市场」输入 `https://github.com/zzp1o3/zephin-plugin-mediabar`，或下载本仓库 Latest Release 的 `zephin-plugin-mediabar-0.1.1-windows-x64.zip` 离线安装。
 
 把一条媒体栏嵌进 Windows 任务栏，形态对齐 PowerToys 精简版自研媒体栏（`src/extensions/MediaBar`）：
 

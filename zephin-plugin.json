@@ -3,7 +3,7 @@
   "id": "com.zephin.mediabar",
   "name": "媒体栏",
   "description": "任务栏音乐频谱：封面、实时频谱、进度与悬停控制卡片，支持滚轮切歌与专辑封面取色。",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "min_host_version": "0.1.0",
   "author": {
     "name": "Zephin",
@@ -23,6 +23,7 @@
     "process.exec",
     "notifications"
   ],
+  "requires": [],
   "contributes": {
     "pages": [
       {

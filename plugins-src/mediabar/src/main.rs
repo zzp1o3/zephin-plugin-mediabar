@@ -70,6 +70,8 @@ struct Runner {
     settings: Arc<Mutex<Settings>>,
     ui: Option<bar_ui::UiService>,
     data_dir: PathBuf,
+    /// 上一次由宿主下发的 player_path：用于区分「用户改了设置页」与「宿主重发旧值」
+    last_host_player_path: Option<String>,
 }
 
 impl Runner {
@@ -78,7 +80,29 @@ impl Runner {
             settings: Arc::new(Mutex::new(Settings::default())),
             ui: None,
             data_dir: PathBuf::from("."),
+            last_host_player_path: None,
         }
+    }
+
+    /// 插件内部保存的播放器路径覆盖（宿主通用按钮无法直接写宿主设置，只能插件自己记住）。
+    fn override_file(&self) -> PathBuf {
+        self.data_dir.join("player_path_override.txt")
+    }
+
+    /// 读取内部覆盖：`Some("")` 表示插件主动「清除关联」，`None` 表示没有覆盖。
+    fn load_override(&self) -> Option<String> {
+        std::fs::read_to_string(self.override_file())
+            .ok()
+            .map(|s| s.trim().to_string())
+    }
+
+    fn save_override(&self, path: &str) {
+        let _ = std::fs::create_dir_all(&self.data_dir);
+        let _ = std::fs::write(self.override_file(), path.trim());
+    }
+
+    fn clear_override(&self) {
+        let _ = std::fs::remove_file(self.override_file());
     }
 
     fn apply_settings(&mut self, params: &Value) {
@@ -88,7 +112,22 @@ impl Runner {
             }
         }
         if let Some(value) = params.get("settings") {
-            let parsed = Settings::from_value(value);
+            let mut parsed = Settings::from_value(value);
+            let host_path = parsed.player_path.trim().to_string();
+            if let Some(saved) = self.load_override() {
+                let host_changed = matches!(
+                    &self.last_host_player_path,
+                    Some(prev) if prev.trim() != host_path
+                );
+                if host_changed {
+                    // 用户在宿主设置页主动改写了路径：以宿主值为准并移除内部覆盖
+                    self.clear_override();
+                } else {
+                    // 宿主未改动（或首次加载）：沿用插件「扫描网易云」得到的路径
+                    parsed.player_path = saved;
+                }
+            }
+            self.last_host_player_path = Some(host_path);
             if let Ok(mut guard) = self.settings.lock() {
                 *guard = parsed;
             }
@@ -130,6 +169,8 @@ impl Runner {
                     json!({ "ok": false, "message": "本机没扫到网易云音乐，请手动填写播放器路径" })
                 } else {
                     self.set_player_path(&path);
+                    // 插件内部持久化覆盖路径，宿主重发旧设置时不会被回退
+                    self.save_override(&path);
                     json!({
                         "ok": true,
                         "path": path,
@@ -139,6 +180,8 @@ impl Runner {
             }
             "clear_player" => {
                 self.set_player_path("");
+                // 写成空覆盖而不是删除文件：避免宿主随后重发旧的 player_path 把关联又带回来
+                self.save_override("");
                 json!({ "ok": true, "path": "", "message": "已清除播放器关联" })
             }
             "state" => {
