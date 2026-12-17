@@ -1,0 +1,314 @@
+{
+  "api_version": 1,
+  "id": "com.zephin.mediabar",
+  "name": "媒体栏",
+  "description": "任务栏音乐频谱：封面、实时频谱、进度与悬停控制卡片，支持滚轮切歌与专辑封面取色。",
+  "version": "0.1.0",
+  "min_host_version": "0.1.0",
+  "author": {
+    "name": "Zephin",
+    "github": "zzp1o3"
+  },
+  "repo": "https://github.com/zzp1o3/zephin-plugin-mediabar",
+  "license": "MIT",
+  "icon": "",
+  "runtime": {
+    "kind": "native",
+    "entry": "plugin.exe",
+    "args": [],
+    "timeout_ms": 3000
+  },
+  "permissions": [
+    "storage",
+    "process.exec",
+    "notifications"
+  ],
+  "contributes": {
+    "pages": [
+      {
+        "id": "main",
+        "title": "媒体栏",
+        "icon": "mediabar",
+        "settings": [
+          {
+            "type": "switch",
+            "key": "hover_card",
+            "label": "悬停控制卡片",
+            "hint": "鼠标悬停在任务栏上弹出控制卡片\n关闭后保留栏体、封面点击与滚轮切歌功能",
+            "default": true
+          },
+          {
+            "type": "slider",
+            "key": "card_glow",
+            "label": "卡片光效",
+            "min": 0,
+            "max": 100,
+            "step": 5,
+            "default": 65,
+            "suffix": "%"
+          },
+          {
+            "type": "switch",
+            "key": "hide_when_idle",
+            "label": "无媒体时隐藏",
+            "default": true
+          },
+          {
+            "type": "select",
+            "key": "position",
+            "label": "任务栏位置",
+            "options": [
+              [
+                "Start",
+                "起点（默认）"
+              ],
+              [
+                "Center",
+                "居中"
+              ],
+              [
+                "End",
+                "贴托盘"
+              ]
+            ],
+            "default": "Start"
+          },
+          {
+            "type": "select",
+            "key": "spectrum_style",
+            "label": "频谱样式",
+            "options": [
+              [
+                "Waveform",
+                "波形（默认）"
+              ],
+              [
+                "Area",
+                "面积曲线"
+              ],
+              [
+                "Bars",
+                "柱状"
+              ],
+              [
+                "MirroredBars",
+                "对称柱"
+              ],
+              [
+                "PixelBars",
+                "像素柱"
+              ],
+              [
+                "Dots",
+                "光点"
+              ]
+            ],
+            "default": "Waveform"
+          },
+          {
+            "type": "slider",
+            "key": "band_count",
+            "label": "频段柱数",
+            "min": 9,
+            "max": 32,
+            "step": 1,
+            "default": 32,
+            "suffix": "段"
+          },
+          {
+            "type": "slider",
+            "key": "waveform_height",
+            "label": "频谱长度",
+            "hint": "0 = 自适应",
+            "min": 0,
+            "max": 600,
+            "step": 10,
+            "default": 0,
+            "suffix": "DIP"
+          },
+          {
+            "type": "switch",
+            "key": "show_peaks",
+            "label": "峰值标记",
+            "default": false
+          },
+          {
+            "type": "select",
+            "key": "spectrum_color",
+            "label": "频谱颜色",
+            "options": [
+              [
+                "Auto",
+                "自适应任务栏深浅"
+              ],
+              [
+                "Cover",
+                "从专辑封面取色"
+              ],
+              [
+                "Accent",
+                "系统强调色"
+              ],
+              [
+                "Rainbow",
+                "彩虹（沿频率轴渐变）"
+              ],
+              [
+                "Custom",
+                "自定义颜色"
+              ]
+            ],
+            "default": "Auto"
+          },
+          {
+            "type": "text",
+            "key": "spectrum_custom",
+            "label": "自定义频谱色",
+            "hint": "格式 #RRGGBB",
+            "default": "",
+            "placeholder": "#4CC2FF"
+          },
+          {
+            "type": "select",
+            "key": "background_color",
+            "label": "条的底色",
+            "options": [
+              [
+                "Transparent",
+                "透明（透出任务栏）"
+              ],
+              [
+                "Auto",
+                "按任务栏深浅淡底"
+              ],
+              [
+                "Custom",
+                "自定义"
+              ]
+            ],
+            "default": "Transparent"
+          },
+          {
+            "type": "text",
+            "key": "background_custom",
+            "label": "自定义底色",
+            "hint": "格式 #AARRGGBB",
+            "default": "",
+            "placeholder": "#26FFFFFF"
+          },
+          {
+            "type": "select",
+            "key": "progress_style",
+            "label": "进度样式",
+            "options": [
+              [
+                "Water",
+                "水位填充（默认）"
+              ],
+              [
+                "Edge",
+                "封面边缘线"
+              ],
+              [
+                "Wave",
+                "双层水波"
+              ]
+            ],
+            "default": "Water"
+          },
+          {
+            "type": "slider",
+            "key": "cover_radius",
+            "label": "封面圆角",
+            "hint": "0 = 自动",
+            "min": 0,
+            "max": 32,
+            "step": 1,
+            "default": 0,
+            "suffix": "DIP"
+          },
+          {
+            "type": "slider",
+            "key": "spectrum_min_hz",
+            "label": "频谱下限",
+            "min": 20,
+            "max": 1000,
+            "step": 5,
+            "default": 45,
+            "suffix": "Hz"
+          },
+          {
+            "type": "slider",
+            "key": "spectrum_max_hz",
+            "label": "频谱上限",
+            "min": 2000,
+            "max": 24000,
+            "step": 500,
+            "default": 20000,
+            "suffix": "Hz"
+          },
+          {
+            "type": "slider",
+            "key": "spectrum_sensitivity_db",
+            "label": "灵敏度",
+            "min": -24,
+            "max": 24,
+            "step": 1,
+            "default": 0,
+            "suffix": "dB"
+          },
+          {
+            "type": "select",
+            "key": "spectrum_refresh_hz",
+            "label": "刷新率",
+            "options": [
+              [
+                "10",
+                "10 Hz"
+              ],
+              [
+                "20",
+                "20 Hz（默认）"
+              ],
+              [
+                "30",
+                "30 Hz"
+              ],
+              [
+                "60",
+                "60 Hz"
+              ]
+            ],
+            "default": "20"
+          },
+          {
+            "type": "switch",
+            "key": "wheel_skip_track",
+            "label": "滚轮切歌",
+            "default": true
+          },
+          {
+            "type": "text",
+            "key": "player_path",
+            "label": "唤起播放器路径",
+            "hint": "无媒体时点封面启动它",
+            "default": "",
+            "placeholder": "C:\\Program Files\\NetEase\\CloudMusic\\cloudmusic.exe"
+          },
+          {
+            "type": "button",
+            "id": "scan_player",
+            "label": "扫描网易云并关联",
+            "command": "scan_player"
+          },
+          {
+            "type": "button",
+            "id": "clear_player",
+            "label": "清除播放器关联",
+            "command": "clear_player"
+          }
+        ]
+      }
+    ]
+  }
+}
